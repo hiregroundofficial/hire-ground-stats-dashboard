@@ -23,7 +23,7 @@ nothing is uploaded anywhere. **Reset** restores the starting values.
 **Print / Save PDF** produces a clean landscape copy (editor hidden),
 ready to drop into a report.
 
-Press **Ctrl+Alt+Shift+H** to hide the top-right buttons while
+Press **F9** (or **Ctrl+Alt+Shift+H**) to hide the top-right buttons while
 presenting; press it again to bring them back.
 
 Starting values come from the November 2026 project overview where known
