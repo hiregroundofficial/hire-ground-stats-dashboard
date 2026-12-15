@@ -23,6 +23,9 @@ nothing is uploaded anywhere. **Reset** restores the starting values.
 **Print / Save PDF** produces a clean landscape copy (editor hidden),
 ready to drop into a report.
 
+Press **Ctrl+Alt+Shift+H** to hide the top-right buttons while
+presenting; press it again to bring them back.
+
 Starting values come from the November 2026 project overview where known
 (83,000+ views toward a 100,000 goal, 1,800+ followers, 36 career
 profiles, 3 of 5 interviews). Chart series are placeholders — replace
