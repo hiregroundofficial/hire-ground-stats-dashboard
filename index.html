@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Hire Ground — Stats Dashboard</title>
+<meta name="description" content="Editable stats dashboard for The Hire Ground: website traffic, social growth, goals, events, and resources.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Design tokens lifted from hiregroundofficial.github.io (styles.css) */
+  :root{
+    --orange:#f8a416; --orange-deep:#d98d04; --orange-ink:#8a5a00;
+    --orange-soft:#fff4de; --orange-faint:#fffaf0;
+    --ink:#111110; --ink-2:#262624; --muted:#6f665b;
+    --paper:#ffffff; --cream:#fffdf8; --sand:#f7f1e4; --line:#ede4d2;
+    --radius:26px; --radius-sm:16px;
+    --shadow:0 18px 45px rgba(17,17,16,.09);
+    --shadow-sm:0 8px 24px rgba(17,17,16,.07);
+    --font-display:"Space Grotesk","Inter",system-ui,sans-serif;
+    --font-body:"Inter",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font-body);color:var(--ink);background:var(--cream);
+       line-height:1.5;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--orange);color:var(--ink)}
+  .wrap{width:min(1280px,100% - 2.5rem);margin-inline:auto;padding:1.4rem 0 2.5rem}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+  .brand{display:flex;align-items:center;gap:.7rem}
+  .brand-mark{width:44px;height:44px;border-radius:13px;background:var(--orange);color:var(--ink);
+    display:grid;place-items:center;font:700 1.05rem var(--font-display);
+    box-shadow:0 6px 16px rgba(248,164,22,.4);transform:rotate(-4deg)}
+  h1{font:700 1.45rem/1.1 var(--font-display);letter-spacing:-.02em;margin:0}
+  h1 em{font-style:normal;color:var(--orange-deep)}
+  .subtitle{color:var(--muted);font-size:.88rem;margin-top:.15rem}
+  .actions{margin-left:auto;display:flex;gap:.55rem;flex-wrap:wrap}
+  button{font:600 .9rem var(--font-body);border-radius:999px;padding:.6rem 1.1rem;cursor:pointer;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-2);transition:.18s}
+  button:hover{background:var(--sand)}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.primary:hover{background:var(--ink-2)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(248,164,22,.55);outline-offset:1px}
+
+  /* ---------- editor ---------- */
+  #editor{display:none;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);padding:1.2rem 1.3rem;margin-bottom:1.2rem}
+  #editor.open{display:block}
+  #editor h2{font:700 1.05rem var(--font-display);margin:0 0 .3rem}
+  #editor .hint{color:var(--muted);font-size:.85rem;margin:0 0 1rem;max-width:75ch}
+  .editor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem 1.4rem}
+  fieldset{border:1px solid var(--line);border-radius:var(--radius-sm);padding:.85rem 1rem 1rem;margin:0;background:var(--orange-faint)}
+  legend{font:700 .78rem var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:var(--orange-ink);padding:0 .35rem}
+  label{display:block;font-size:.78rem;font-weight:600;color:var(--ink-2);margin:.55rem 0 .2rem}
+  input,textarea{width:100%;font:500 .9rem var(--font-body);color:var(--ink);background:#fff;
+    border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem}
+  textarea{resize:vertical;min-height:3.2rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .row3{display:grid;grid-template-columns:1.6fr .7fr;gap:.6rem}
+
+  /* ---------- dashboard panels ---------- */
+  .dashboard{display:grid;grid-template-columns:1fr 1.25fr;gap:1.2rem;align-items:start}
+  @media (max-width:980px){.dashboard{grid-template-columns:1fr}}
+  .panel{background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;
+    box-shadow:var(--shadow-sm);padding:1rem 1.1rem 1.1rem}
+  .panel-title{font:700 .82rem var(--font-display);letter-spacing:.09em;text-transform:uppercase;
+    text-align:center;margin:.1rem 0 .8rem}
+  .chips{display:grid;gap:.6rem;margin-bottom:.6rem}
+  .chips.c2{grid-template-columns:1fr 1fr}
+  .chips.c4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:560px){.chips.c4{grid-template-columns:1fr 1fr}}
+  .chip{background:var(--orange-faint);border:1px solid var(--line);border-radius:8px;
+    text-align:center;padding:.5rem .4rem .45rem}
+  .chip .v{font:700 1.05rem var(--font-display);letter-spacing:-.01em}
+  .chip .l{font-size:.68rem;color:var(--muted);font-weight:600}
+  .chart-title{text-align:center;font-size:.72rem;font-weight:600;color:var(--ink-2);margin:.2rem 0 -.2rem}
+  svg.chart{width:100%;height:auto;display:block}
+  .divider{height:10px;background:var(--sand);border-block:1px solid var(--line);
+    margin:.9rem -1.1rem;border-radius:2px}
+
+  /* goals */
+  .goal{margin:.85rem 0}
+  .goal-head{display:flex;justify-content:space-between;gap:1rem;font-size:.82rem;font-weight:600;margin-bottom:.35rem}
+  .goal-head .pct{font-family:var(--font-display);color:var(--orange-ink)}
+  .track{height:20px;background:var(--sand);border-radius:999px;overflow:hidden}
+  .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--orange-deep),var(--orange));
+    display:flex;align-items:center;justify-content:flex-end;padding-right:.55rem;
+    color:#fff;font:700 .68rem var(--font-display);min-width:2.6rem;transition:width .5s ease}
+  .fill.done{background:linear-gradient(90deg,#146c3f,#1d9e5b)}
+
+  /* mini panels */
+  .minis{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:.7rem;margin-top:.7rem}
+  @media (max-width:560px){.minis{grid-template-columns:1fr}}
+  .mini{border:1px solid var(--line);border-radius:8px;padding:.65rem .7rem;background:#fff}
+  .mini h3{font:700 .66rem var(--font-display);letter-spacing:.07em;text-transform:uppercase;
+    text-align:center;margin:0 0 .55rem}
+  .mini .chips{margin-bottom:.4rem}
+  .mini .chip .v{font-size:.92rem}
+  .legend{list-style:none;margin:.4rem 0 0;padding:0;font-size:.7rem;color:var(--ink-2)}
+  .legend li{display:flex;align-items:center;gap:.4rem;margin:.18rem 0}
+  .swatch{width:10px;height:10px;border-radius:3px;flex:none}
+  .legend .n{margin-left:auto;font-weight:700;font-family:var(--font-display)}
+  footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:1.4rem}
+
+  @media print{
+    @page{size:landscape;margin:10mm}
+    body{background:#fff}
+    header .actions,#editor,footer{display:none!important}
+    .wrap{width:100%;padding:0}
+    .panel{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">HG</div>
+      <div>
+        <h1>The Hire <em>Ground</em> — Stats Dashboard</h1>
+        <div class="subtitle">Website, social, goals, events &amp; resources at a glance</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="editBtn" class="primary" type="button">✎ Edit stats</button>
+      <button id="printBtn" type="button">Print / Save PDF</button>
+      <button id="resetBtn" type="button">Reset</button>
+    </div>
+  </header>
+
+  <section id="editor" aria-label="Edit statistics">
+    <h2>Input your stats</h2>
+    <p class="hint">Everything updates live and is saved in this browser automatically.
+      Chart data is comma-separated numbers, with matching comma-separated labels.
+      Starting values come from the November 2026 project overview where known — replace the
+      sample chart series with your real numbers before using this in a report.</p>
+    <div class="editor-grid" id="editorGrid"></div>
+  </section>
+
+  <main class="dashboard" id="dashboard"></main>
+
+  <footer>Built for The Hire Ground · Data is stored locally in your browser — nothing is uploaded.</footer>
+</div>
+
+<script>
+"use strict";
+const STORAGE_KEY = "hire-ground-stats-v1";
+
+/* Starting values: known figures from the Nov 2026 overview
+   (83,000+ views toward a 100,000 goal, 1,800+ followers, 36 careers,
+   3 of 5 interviews). Chart series are placeholders to replace. */
+const DEFAULTS = {
+  traffic: {
+    visits: "430", visitsLabel: "Total Visits",
+    duration: "3m 36s", durationLabel: "Avg. Duration",
+    labels: ["Sep","Oct","Nov","Dec","Jan","Feb"],
+    values: [120, 210, 180, 320, 430, 390]
+  },
+  goals: [
+    { label: "Social media views (83K / 100K)", pct: 83 },
+    { label: "Online resources (7 / 10)", pct: 70 },
+    { label: "Professional interviews (3 / 5)", pct: 60 },
+    { label: "Career profiles published (36)", pct: 100 }
+  ],
+  social: {
+    chips: [
+      { value: "83K+", label: "Total Views" },
+      { value: "1,800+", label: "Followers" },
+      { value: "36", label: "Career Profiles" },
+      { value: "600+", label: "Survey Inputs" }
+    ],
+    chartTitle: "Audience Growth",
+    labels: ["Sep","Oct","Nov","Dec","Jan","Feb"],
+    values: [400, 900, 1600, 4200, 7800, 8300]
+  },
+  platform: {
+    labels: ["Instagram", "YouTube", "TikTok"],
+    values: [1547, 117, 640]
+  },
+  attendance: {
+    helped: "200+", helpedLabel: "Students Helped",
+    satisfaction: "—", satisfactionLabel: "Event Satisfaction",
+    labels: ["Wk 1","Wk 2","Wk 3","Wk 4","Wk 5","Wk 6"],
+    values: [18, 24, 21, 30, 27, 34]
+  },
+  resources: {
+    total: "36", totalLabel: "Career Profiles",
+    topics: "7", topicsLabel: "Industries",
+    segments: [
+      { label: "Technology", value: 9 },
+      { label: "Healthcare", value: 8 },
+      { label: "Business & Finance", value: 7 },
+      { label: "Skilled Trades", value: 5 },
+      { label: "Other", value: 7 }
+    ]
+  }
+};
+
+const DONUT_COLORS = ["#f8a416", "#111110", "#d98d04", "#b9b2a4", "#8a5a00", "#6f665b"];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const fmt = n => Number(n).toLocaleString("en-CA");
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.traffic && saved.social) return saved;
+  } catch (e) { /* fall through to defaults */ }
+  return structuredClone(DEFAULTS);
+}
+let state = loadState();
+const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+/* ---------- SVG chart helpers ---------- */
+function smoothPath(pts) {
+  if (pts.length < 2) return "";
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1],
+          p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+
+function areaChart(values, labels, { w = 560, h = 210, id = "g" } = {}) {
+  const padL = 44, padR = 10, padT = 12, padB = 24;
+  const max = Math.max(...values, 1) * 1.15;
+  const x = i => padL + (w - padL - padR) * (values.length === 1 ? .5 : i / (values.length - 1));
+  const y = v => padT + (h - padT - padB) * (1 - v / max);
+  const pts = values.map((v, i) => [x(i), y(v)]);
+  const line = smoothPath(pts);
+  const area = `${line} L ${x(values.length - 1)} ${h - padB} L ${x(0)} ${h - padB} Z`;
+  let grid = "", ticks = "";
+  for (let t = 0; t <= 4; t++) {
+    const v = max * t / 4, gy = y(v);
+    grid += `<line x1="${padL}" y1="${gy}" x2="${w - padR}" y2="${gy}" stroke="#ede4d2" stroke-width="1"/>`;
+    ticks += `<text x="${padL - 6}" y="${gy + 3}" text-anchor="end" font-size="9" fill="#6f665b">${fmt(Math.round(v))}</text>`;
+  }
+  const xlabels = labels.map((l, i) =>
+    `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" font-size="9" fill="#6f665b">${esc(l)}</text>`).join("");
+  const dots = pts.map(p =>
+    `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#fff" stroke="#d98d04" stroke-width="2"/>`).join("");
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Line chart">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8a416" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#f8a416" stop-opacity=".04"/>
+    </linearGradient></defs>
+    ${grid}${ticks}
+    <path d="${area}" fill="url(#${id})"/>
+    <path d="${line}" fill="none" stroke="#d98d04" stroke-width="2.5" stroke-linecap="round"/>
+    ${dots}${xlabels}</svg>`;
+}
+
+function barChart(values, labels) {
+  const w = 240, h = 190, padB = 26, padT = 16;
+  const max = Math.max(...values, 1);
+  const slot = w / values.length, bw = Math.min(52, slot * .58);
+  const bars = values.map((v, i) => {
+    const bh = (h - padB - padT) * v / max, bx = slot * i + (slot - bw) / 2, by = h - padB - bh;
+    return `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="5"
+      fill="${i === 0 ? "#111110" : "#f8a416"}"/>
+      <text x="${bx + bw / 2}" y="${by - 5}" text-anchor="middle" font-size="10"
+        font-weight="700" fill="#262624">${fmt(v)}</text>
+      <text x="${bx + bw / 2}" y="${h - 8}" text-anchor="middle" font-size="9"
+        fill="#6f665b">${esc(labels[i] ?? "")}</text>`;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Bar chart">${bars}</svg>`;
+}
+
+function donutChart(segments) {
+  const total = segments.reduce((s, x) => s + (+x.value || 0), 0) || 1;
+  const r = 62, c = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = segments.map((s, i) => {
+    const frac = (+s.value || 0) / total;
+    const arc = `<circle cx="80" cy="80" r="${r}" fill="none"
+      stroke="${DONUT_COLORS[i % DONUT_COLORS.length]}" stroke-width="26"
+      stroke-dasharray="${(frac * c).toFixed(1)} ${c.toFixed(1)}"
+      stroke-dashoffset="${(-offset * c).toFixed(1)}" transform="rotate(-90 80 80)"/>`;
+    offset += frac;
+    return arc;
+  }).join("");
+  return `<svg class="chart" viewBox="0 0 160 160" role="img" aria-label="Donut chart"
+    style="max-width:170px;margin-inline:auto">${arcs}
+    <text x="80" y="76" text-anchor="middle" font-size="22" font-weight="700"
+      font-family="Space Grotesk,sans-serif" fill="#111110">${fmt(total)}</text>
+    <text x="80" y="94" text-anchor="middle" font-size="9" fill="#6f665b">total</text></svg>`;
+}
+
+/* ---------- render dashboard ---------- */
+const chip = c => `<div class="chip"><div class="v">${esc(c.value)}</div><div class="l">${esc(c.label)}</div></div>`;
+
+function render() {
+  const s = state;
+  document.getElementById("dashboard").innerHTML = `
+  <section class="panel" aria-label="Website traffic and goals">
+    <h2 class="panel-title">Website Traffic Trend</h2>
+    <div class="chips c2">
+      ${chip({ value: s.traffic.visits, label: s.traffic.visitsLabel })}
+      ${chip({ value: s.traffic.duration, label: s.traffic.durationLabel })}
+    </div>
+    ${areaChart(s.traffic.values, s.traffic.labels, { id: "gradTraffic" })}
+    <div class="divider"></div>
+    <h2 class="panel-title">SMART Goals Tracker</h2>
+    ${s.goals.map(g => {
+      const pct = Math.max(0, Math.min(100, +g.pct || 0));
+      return `<div class="goal">
+        <div class="goal-head"><span>${esc(g.label)}</span><span class="pct">${pct}%</span></div>
+        <div class="track"><div class="fill ${pct >= 100 ? "done" : ""}" style="width:${pct}%">
+          ${pct >= 100 ? "COMPLETED" : pct + "%"}</div></div></div>`;
+    }).join("")}
+  </section>
+
+  <section class="panel" aria-label="Social media and events">
+    <h2 class="panel-title">Social Media Audience Growth</h2>
+    <div class="chips c4">${s.social.chips.map(chip).join("")}</div>
+    <div class="chart-title">${esc(s.social.chartTitle)}</div>
+    ${areaChart(s.social.values, s.social.labels, { id: "gradSocial", h: 195 })}
+    <div class="minis">
+      <div class="mini">
+        <h3>Platform Reach Comparison</h3>
+        ${barChart(s.platform.values, s.platform.labels)}
+      </div>
+      <div class="mini">
+        <h3>Events Attendance</h3>
+        <div class="chips c2">
+          ${chip({ value: s.attendance.helped, label: s.attendance.helpedLabel })}
+          ${chip({ value: s.attendance.satisfaction, label: s.attendance.satisfactionLabel })}
+        </div>
+        ${areaChart(s.attendance.values, s.attendance.labels, { id: "gradAtt", w: 300, h: 150 })}
+      </div>
+      <div class="mini">
+        <h3>Resource Library Distribution</h3>
+        <div class="chips c2">
+          ${chip({ value: s.resources.total, label: s.resources.totalLabel })}
+          ${chip({ value: s.resources.topics, label: s.resources.topicsLabel })}
+        </div>
+        ${donutChart(s.resources.segments)}
+        <ul class="legend">${s.resources.segments.map((seg, i) =>
+          `<li><span class="swatch" style="background:${DONUT_COLORS[i % DONUT_COLORS.length]}"></span>
+           ${esc(seg.label)}<span class="n">${fmt(+seg.value || 0)}</span></li>`).join("")}
+        </ul>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- editor ---------- */
+const get = path => path.split(".").reduce((o, k) => o[k], state);
+function set(path, value) {
+  const keys = path.split("."), last = keys.pop();
+  keys.reduce((o, k) => o[k], state)[last] = value;
+}
+const field = (label, path, type = "text") =>
+  `<label>${esc(label)}<input type="${type}" data-path="${path}" value="${esc(get(path))}"></label>`;
+const seriesField = (label, path) =>
+  `<label>${esc(label)}<textarea data-series="${path}">${esc(get(path).join(", "))}</textarea></label>`;
+
+function renderEditor() {
+  const s = state;
+  document.getElementById("editorGrid").innerHTML = `
+    <fieldset><legend>Website traffic</legend>
+      <div class="row2">${field("Total visits", "traffic.visits")}${field("Avg. duration", "traffic.duration")}</div>
+      ${seriesField("Chart values (comma-separated)", "traffic.values")}
+      ${seriesField("Chart labels (comma-separated)", "traffic.labels")}
+    </fieldset>
+    <fieldset><legend>SMART goals</legend>
+      ${s.goals.map((g, i) => `<div class="row3">
+        ${field("Goal " + (i + 1) + " label", `goals.${i}.label`)}
+        ${field("% done", `goals.${i}.pct`, "number")}</div>`).join("")}
+    </fieldset>
+    <fieldset><legend>Social media</legend>
+      ${s.social.chips.map((c, i) => `<div class="row2">
+        ${field("Stat " + (i + 1) + " value", `social.chips.${i}.value`)}
+        ${field("Stat " + (i + 1) + " label", `social.chips.${i}.label`)}</div>`).join("")}
+      ${field("Chart title", "social.chartTitle")}
+      ${seriesField("Growth values (comma-separated)", "social.values")}
+      ${seriesField("Growth labels (comma-separated)", "social.labels")}
+    </fieldset>
+    <fieldset><legend>Platform reach</legend>
+      ${seriesField("Platform names (comma-separated)", "platform.labels")}
+      ${seriesField("Reach values (comma-separated)", "platform.values")}
+    </fieldset>
+    <fieldset><legend>Events attendance</legend>
+      <div class="row2">${field("Students helped", "attendance.helped")}
+        ${field("Satisfaction", "attendance.satisfaction")}</div>
+      ${seriesField("Attendance values (comma-separated)", "attendance.values")}
+      ${seriesField("Attendance labels (comma-separated)", "attendance.labels")}
+    </fieldset>
+    <fieldset><legend>Resource library</legend>
+      <div class="row2">${field("Total resources", "resources.total")}
+        ${field("Industries / topics", "resources.topics")}</div>
+      ${s.resources.segments.map((seg, i) => `<div class="row3">
+        ${field("Segment " + (i + 1) + " label", `resources.segments.${i}.label`)}
+        ${field("Count", `resources.segments.${i}.value`, "number")}</div>`).join("")}
+    </fieldset>`;
+
+  document.querySelectorAll("#editorGrid input").forEach(input => {
+    input.addEventListener("input", () => {
+      set(input.dataset.path, input.type === "number" ? +input.value : input.value);
+      save(); render();
+    });
+  });
+  document.querySelectorAll("#editorGrid textarea").forEach(area => {
+    area.addEventListener("input", () => {
+      const parts = area.value.split(",").map(x => x.trim()).filter(x => x !== "");
+      const isNumeric = /values$/.test(area.dataset.series);
+      set(area.dataset.series, isNumeric ? parts.map(Number).filter(n => !Number.isNaN(n)) : parts);
+      save(); render();
+    });
+  });
+}
+
+document.getElementById("editBtn").addEventListener("click", e => {
+  const editor = document.getElementById("editor");
+  editor.classList.toggle("open");
+  e.currentTarget.textContent = editor.classList.contains("open") ? "✕ Close editor" : "✎ Edit stats";
+});
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all stats back to the starting values?")) return;
+  state = structuredClone(DEFAULTS);
+  localStorage.removeItem(STORAGE_KEY);
+  renderEditor(); render();
+});
+
+renderEditor();
+render();
+</script>
+</body>
+</html>
