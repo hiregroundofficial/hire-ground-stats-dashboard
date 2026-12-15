@@ -104,6 +104,9 @@
   .legend .n{margin-left:auto;font-weight:700;font-family:var(--font-display)}
   footer{color:var(--muted);font-size:.8rem;text-align:center;margin-top:1.4rem}
 
+  /* Presentation mode (Ctrl+Alt+Shift+H): hide controls */
+  body.presenting .actions, body.presenting #editor{display:none!important}
+
   @media print{
     @page{size:landscape;margin:10mm}
     body{background:#fff}
@@ -135,7 +138,9 @@
     <p class="hint">Everything updates live and is saved in this browser automatically.
       Chart data is comma-separated numbers, with matching comma-separated labels.
       Starting values come from the November 2026 project overview where known — replace the
-      sample chart series with your real numbers before using this in a report.</p>
+      sample chart series with your real numbers before using this in a report.
+      Press <strong>Ctrl+Alt+Shift+H</strong> to hide the top-right buttons while presenting;
+      press it again to bring them back.</p>
     <div class="editor-grid" id="editorGrid"></div>
   </section>
 
@@ -422,6 +427,19 @@ document.getElementById("editBtn").addEventListener("click", e => {
   e.currentTarget.textContent = editor.classList.contains("open") ? "✕ Close editor" : "✎ Edit stats";
 });
 document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+/* Ctrl+Alt+Shift+H toggles presentation mode: hides the top-right
+   buttons (and the editor, if open) so they don't show while presenting. */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.altKey && e.shiftKey && e.code === "KeyH") {
+    e.preventDefault();
+    const presenting = document.body.classList.toggle("presenting");
+    if (presenting) {
+      document.getElementById("editor").classList.remove("open");
+      document.getElementById("editBtn").textContent = "✎ Edit stats";
+    }
+  }
+});
 document.getElementById("resetBtn").addEventListener("click", () => {
   if (!confirm("Reset all stats back to the starting values?")) return;
   state = structuredClone(DEFAULTS);
